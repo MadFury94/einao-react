@@ -1,8 +1,9 @@
+import type { BlockConfig } from "@einao/content";
 import { Link } from "react-router";
 import styles from "./HomeCards.module.css";
 import type { Collection } from '~/lib/catalog';
 
-export function HomeCards({ collection }: { collection: Collection | null }) {
+export function HomeCards({ collection, config }: { collection: Collection | null; config?: BlockConfig }) {
     const cards = (collection?.entries ?? []).filter(item => item.link).map(item => ({
         category: item.title,
         title: item.body,
@@ -15,12 +16,12 @@ export function HomeCards({ collection }: { collection: Collection | null }) {
             <div className={styles.inner}>
                 {/* Left: heading + description + CTA */}
                 <div className={styles.left}>
-                    <span className={styles.pill}>Discover Einao</span>
-                    <h2 id="cards-heading" className={styles.heading}>
-                        Practical expertise.<br />Better operations.
+                    <span className={styles.pill}>{config?.eyebrow ?? "Discover Einao"}</span>
+                    <h2 id="cards-heading" className={styles.heading} style={{ whiteSpace: "pre-line" }}>
+                        {config?.title ?? "Practical expertise.\nBetter operations."}
                     </h2>
                     <p className={styles.subtitle}>
-                        Technology advice, streamlined processes, and systems built around your organisation.
+                        {config?.body?.join("\n\n") ?? "Technology advice, streamlined processes, and systems built around your organisation."}
                     </p>
                     <Link to="/capabilities/" className={styles.cta}>
                         Explore our capabilities

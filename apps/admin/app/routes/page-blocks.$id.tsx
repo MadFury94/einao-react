@@ -841,7 +841,13 @@ export default function PageBlockEdit({ loaderData, actionData }: Route.Componen
 
   const block = (actionData?.ok ? actionData.block : null) ?? loaderData.block
   const label = BLOCK_TYPE_LABELS[block.block_type] ?? block.block_type
-  const baseFields = BLOCK_FIELDS[block.block_type]
+  const baseFields: FieldDef[] | undefined = block.page_slug === 'home' && block.block_type === 'services'
+    ? [
+        { key: 'eyebrow', label: 'Short label', type: 'text' },
+        { key: 'title', label: 'Heading', type: 'textarea', help: 'Use a new line to split the heading across lines.' },
+        { key: 'body', label: 'Description', type: 'list', addLabel: 'Add paragraph', item: [{ key: 'text', label: 'Paragraph' }] },
+      ]
+    : BLOCK_FIELDS[block.block_type]
   const fields = block.block_type === 'editorial' && /question/i.test(String(block.config.title ?? ''))
     ? baseFields?.map((field) => field.key === 'items'
       ? {

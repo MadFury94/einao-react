@@ -1,4 +1,4 @@
-﻿import { getTags } from './posts'
+import { getTags } from './posts'
 import { redirect } from 'react-router'
 import { serverBaseUrl, serverFetch, serverHeaders } from './api'
 
@@ -38,14 +38,15 @@ export async function loadCollection(key: Collection, request: Request) {
     ? await Promise.all([read<Page>('pages/industries'), getTags()])
     : [null, []]
   const industries = industryPage?.blocks.find(b => b.block_type === 'industries')?.config.items ?? []
-  return { settings, key, block, items, details, detail, selected, industries, tags }
+  const hero = ['capabilities', 'solutions', 'work'].includes(key) ? page.blocks.find(section => section.block_type === 'hero') ?? null : null
+  return { settings, key, block, hero, items, details, detail, selected, industries, tags }
 }
 export function validLink(href: string) { return !href || /^(\/(?!\/)|https?:\/\/|mailto:|tel:|#)/i.test(href) }
 export async function saveCollection(key: Collection, request: Request, form?: FormData) {
   try {
     const submittedForm = form ?? await request.formData()
     const data = await loadCollection(key, request)
-    const block = [data.block, ...(data.detail?.blocks ?? [])].find(b => b.id === Number(submittedForm.get('blockId')))
+    const block = [data.block, ...(data.hero ? [data.hero] : []), ...(data.detail?.blocks ?? [])].find(b => b.id === Number(submittedForm.get('blockId')))
     if (!block) return { ok: false as const, error: 'This section does not belong to the selected item.' }
     if (String(submittedForm.get('snapshot')) !== JSON.stringify(block.config)) return { ok: false as const, error: 'This content changed since you opened it. Reload before saving.' }
     let config = block.config
